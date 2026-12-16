@@ -1,0 +1,73 @@
+name: fetch-apks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "apk/**"
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download official release APKs
+        run: |
+          set -e
+          mkdir -p apk
+          cat > /tmp/list.txt <<'LISTEOF'
+          https://github.com/tanujnotes/Supernova/releases/download/v0.3.5/Supernova-v0.3.5.apk|Supernova-启动器.apk|9ff8e214c64027452e9d59188b6afc68861c4cb32ae24233a4296a26c119bc0d
+          https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.0/OpenScreenSharing-arm64-v8a.apk|OpenScreenSharing-远程桌面.apk|771c9211ae5f6af34a10455a962b5b72b47b37ff85545551a283960ca2c353c1
+          https://github.com/realidkroo/Mochy-Music/releases/download/mochy-10.3.1/app-arm64-foss-release.apk|Mochy-Music.apk|856c57c97526b4c24ee8c21cf2d64e535edbc46f28fc16cab6e7835017058024
+          https://github.com/InlitX/GymMane/releases/download/v2.9.0/GymMane-arm64-v8a.apk|GymMane-离线健身.apk|ed732e34fba8512f8e921daac45b1c237cb552a2cc86695672dd13ceb9ac385e
+          https://github.com/Taocrypt/MicMask/releases/download/v2.1.3/MicMask-2.1.3-android-arm64-v8a.apk|MicMask-AI变声.apk|4fdfa4e2f8d149314a2e354a3c7b65b5f8ab5ee619b4ce1c1cf46665d7282dd0
+          https://github.com/kitsumed/ShizuCallRecorder/releases/download/v2.0.0/ShizuCallRecorder-2.0.0.apk|ShizuCallRecorder.apk|b36008af1d0a0328871c5e6d55d635ee3cc9ca3fed7e7ea4920f32439777f2e5
+          https://github.com/timschneeb/ShizuStore/releases/download/1.5.2/ShizuStore-1.5.2.apk|ShizuStore.apk|8e3a170b473cfa8022cc2635a7cb32b38683a16ebbd9cbd5d0a3d0a564faa9ed
+          https://github.com/qkki/OneUI-Tuner-Pro/releases/download/build-9/app-debug.apk|OneUI-Tuner-Pro.apk|74a23aecdf14a9f234538cc1bb01f1b38452d8650284bdc7980042518b1f66dd
+          https://github.com/0xgh0stri13y/Clean-Your-Mobile/releases/download/v0.3.0/CYM-v0.3.0.apk|CleanYourMobile.apk|2fb229260c88d279a2f68d29154e2437bb6d6d8ea9fa47fffc16ee7f6d42a361
+          https://github.com/imkamaran/AppGuard/releases/download/v0.5.1/AppGuard-0.5.1.apk|AppGuard.apk|dc225b342887ebd252f76aa30d0b1e865a3710c5c6af76f7531d8419ea39db0e
+          https://github.com/lordnordic-debug/StradaOS/releases/download/v2.52.0/StradaOS-2.52.0.apk|StradaOS-车机桌面.apk|a4c03a4bbd49d8c7b5fa8cd187df8517c26c386bc5807a138bd9eec102420665
+          https://github.com/Xposed-Modules-Repo/io.github.wahaya1122.xiaoaiopenai/releases/download/231-2.3.1/XiaoAiOpenAI-v2.3.1-release.apk|XiaoAiOpenAI.apk|6912044933adc9482cf49a708b4f15d264ce4a7f65266028e31fe0a607ba4b89
+          https://github.com/Xposed-Modules-Repo/com.strawing.duckusb/releases/download/38-2.2.2/DuckUSB-2.2.2.apk|DuckUSB.apk|a66d44f91375023900f477d4106895801a7eca653bd8d7b6e5f9be5ca14b3d93
+          https://github.com/Xposed-Modules-Repo/io.github.xhshomehider/releases/download/200-2.0.0/XHSHomeHider-v2.0.0-release.apk|小红书首页屏蔽.apk|b0c1836f2b5f81ab3deef815f0f03754a815d1c88b97f455b94f797378269208
+          https://github.com/Xposed-Modules-Repo/io.github.bilihomehider/releases/download/201-2.0.1/BiliHomeHider-v2.0.1-release.apk|B站首页屏蔽.apk|cd0e8b0d420505928b8becccf71f3e39f4aba8043348d0dd988d0b8afafc1fbc
+          https://github.com/Xposed-Modules-Repo/io.github.afrizz19.statusbarlyric/releases/download/4-1.2.1/StatusBarLyric-1.2.1-release.apk|状态栏歌词.apk|55eb56799b8d46310322b627a397ef39bedb79d8a3a53cce0dc04034820a1e2a
+          https://github.com/Xposed-Modules-Repo/dev.chaoxingdeadline/releases/download/4-1.3/app-release.apk|学习通截止提醒.apk|56ff1478e2920869125abeed5a3124bcd3cb27ad153c9a449973fc7fd14623ec
+          https://github.com/Xposed-Modules-Repo/com.hyperosfix.browser/releases/download/24-1.3.1/Fxxk-MiBrowser-v1.3.1.apk|Fxxk-MiBrowser.apk|dc4b93354f51db35c794abc0593726558322bc3777588e2335657a059c66fcf7
+          https://github.com/Xposed-Modules-Repo/io.github.hyperisland/releases/download/2026120701-3.3.7/HyperIsland-v3.3.7.apk|HyperIsland.apk|a53d285020e6ed75660cd98206d8e9f42dd02c3cc5fcdae6acf6accd1d3b70f4
+          https://github.com/Xposed-Modules-Repo/io.github.ezta23x.impadultra/releases/download/1060499-1.6.4/impad.ultra-1.6.4-release.apk|ImPad-Ultra.apk|a51a7bb4314b621a9a41c531b86f7b7cc29c11ba1094a040fa665d417f935dd4
+          https://github.com/Xposed-Modules-Repo/io.github.kwensiu.dpis/releases/download/20303-2.3.3/DPIS_2.3.3.apk|DPIS-分应用DPI.apk|001ad5f889db0844b274ff369c133673ff9f4fbe828d62100c2fd822a8a327fe
+          https://github.com/Xposed-Modules-Repo/com.rebron1900.fcitx5enhanced/releases/download/26-1.9.4/Fcitx5Enhanced-v1.9.4.apk|小企鹅输入法增强.apk|01dda8d622fdd5b98ec2a69d3c3d853f58d050fc2b49d1c904e2e40b0e78a667
+          https://github.com/Xposed-Modules-Repo/io.github.lbao39913_png.chengyin/releases/download/88-1.0/Chengyin-1.0.apk|澄音-音效.apk|14528be791ccf09906f6dd72f7623bed3bff62725c3ea9b5c9ef2e25d5b842f3
+          https://github.com/Xposed-Modules-Repo/xyz.melodylsp.codec/releases/download/42-2.5.8/OPlusHeadsetAudioHelper-42-2.5.8.apk|欧加耳机音质助手.apk|f5e81ea617e5b5e881ed09f7da6b4383696448d4d783e161e77ffbe8caaadc9c
+          https://github.com/Xposed-Modules-Repo/com.github.tianma8023.xposed.smscode/releases/download/999-3.4.5/arm64-v8a_XposedSmsCode_v3.4.5_release.apk|XposedSmsCode.apk|58db8efb2998609846d3449cec6fcc28f260b4904c0a1e5289283adf23e475d6
+          https://github.com/Xposed-Modules-Repo/com.owo233.tcqt/releases/download/765-4.1.0.r765.42368b3/TCQT-4.1.0.r765.42368b3-release.apk|TCQT.apk|225337303b588bb1bd13ac453a0c5628ab37cd770dcea627b4e5e62e073cca39
+          https://github.com/Xposed-Modules-Repo/com.install.appinstall.xl/releases/download/317-2.2.47/com.install.appinstall.xl_2.2.47.317.apk|伪造安装模块.apk|12b6eba38758b4893829c7f6c48fa13814529c80d46697b490de9309717d9c24
+          https://github.com/Xposed-Modules-Repo/com.forbidad4tieba.hook/releases/download/51-26120901/FA4TB_26120901_arm64-v8a.apk|贴吧净化.apk|9f297689ff12c434f2f3cfc3187a838aa7d3490dc070550974cf313c7c211390
+          https://github.com/Xposed-Modules-Repo/me.yxp.qfun/releases/download/27-1.3.5/QFun_1.3.5.apk|QFun-QQ扩展.apk|9887c1d5a0472d18c29ecc35cbcc969c87f223c0a45a7f90edb0c7aee4f73c72
+          https://github.com/Xposed-Modules-Repo/com.keyflux/releases/download/11-1.1.3/KeyFlux_1.1.3.apk|KeyFlux-Gboard解锁.apk|36aeaf10185aa06d493f0fd498caf2b3e30158a6c306d8cc7f027758837dcf68
+          https://github.com/Xposed-Modules-Repo/fuck.andes/releases/download/251-2.5.1/app-release.apk|FuckAndes-小布替换.apk|e4ac3b3311ae619c46cc033822e17510b32d7fe9c725d602bc519e43753f8c25
+          https://github.com/Xposed-Modules-Repo/io.github.xiaotong6666.fusehide/releases/download/242-1.242/FuseHide_v242.apk|FuseHide.apk|b5e79383e439523c28daad3463fa5987f0687845d83ee3d611486500ba4baf9f
+          LISTEOF
+          : > apk/DOWNLOAD_REPORT.txt
+          while IFS='|' read -r url fn sha; do
+            [ -z "$url" ] && continue
+            echo "=== $fn ($url)"
+            if curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 900 -sS -o "apk/$fn" "$url"; then
+              if [ "$sha" != "-" ]; then
+                if echo "$sha  apk/$fn" | sha256sum -c -; then echo "OK $fn" >> apk/DOWNLOAD_REPORT.txt
+                else echo "SHA_MISMATCH $fn" >> apk/DOWNLOAD_REPORT.txt; rm -f "apk/$fn"; fi
+              else echo "OK_NOSHA $fn" >> apk/DOWNLOAD_REPORT.txt; fi
+            else echo "DOWNLOAD_FAIL $fn" >> apk/DOWNLOAD_REPORT.txt; fi
+          done < /tmp/list.txt
+          (cd apk && sha256sum *.apk > SHA256SUMS.txt)
+          cat apk/DOWNLOAD_REPORT.txt
+      - name: Commit and push
+        run: |
+          git config user.name lyu323
+          git config user.email lyu323@users.noreply.github.com
+          git add apk
+          git commit -m "mirror official APKs" || true
+          git push
